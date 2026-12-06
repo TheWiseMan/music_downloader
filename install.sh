@@ -87,7 +87,8 @@ else
   PYTHON_BIN="$(command -v python3 || true)"
 fi
 [[ -n "${PYTHON_BIN}" ]] || fail "Python 3 is required."
-PYTHON_BIN="$(realpath -e "${PYTHON_BIN}")"
+# Keep the venv interpreter symlink so Python locates its virtual environment.
+PYTHON_BIN="$(realpath -se "${PYTHON_BIN}")"
 "${PYTHON_BIN}" -c 'import sys; sys.exit(sys.version_info < (3, 10))' ||
   fail "Python 3.10 or later is required."
 "${PYTHON_BIN}" -c 'import yt_dlp, mutagen' >/dev/null 2>&1 ||
@@ -126,7 +127,8 @@ trap 'rm -f "${UNIT_FILE}"' EXIT
 
 as_root install -o root -g root -m 0644 "${UNIT_FILE}" "${SERVICE_PATH}"
 as_root systemctl daemon-reload
-as_root systemctl enable --now "${SERVICE_NAME}.service"
+as_root systemctl enable "${SERVICE_NAME}.service"
+as_root systemctl restart "${SERVICE_NAME}.service"
 
 printf 'Installed and started %s.service.\n' "${SERVICE_NAME}"
 if [[ "${EUID}" -eq 0 ]]; then

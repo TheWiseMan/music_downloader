@@ -122,6 +122,10 @@ It enables the service at boot. The app is available on port `3000`; use
 `sudo systemctl status music-downloader` to check it and
 `sudo journalctl -u music-downloader -f` to view its logs.
 
+For Python, the installer uses `PYTHON` if set, otherwise `.venv/bin/python`
+if present, and falls back to `python3`. Install `yt-dlp` and `mutagen` in
+the chosen interpreter's environment before running the installer.
+
 To configure the service's default output directory, pass `--output` (or `-o`):
 
 ```sh
