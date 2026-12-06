@@ -53,6 +53,7 @@ def save(req: dict) -> dict:
     music.write_tags(mp3, meta, cover, plain)
 
     out_dir = Path(req["outDir"] or ".").expanduser()
+    out_dir /= music.safe_filename(meta["artist"] or "Unknown Artist")
     base = f"{meta['artist']} - {meta['title']}" if meta["artist"] else meta["title"]
     out_dir.mkdir(parents=True, exist_ok=True)
     final = music.unique_path(out_dir / f"{music.safe_filename(base)}.mp3")

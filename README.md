@@ -107,11 +107,39 @@ bun install
 bun run dev
 ```
 
+### Run as a systemd service
+
+After installing the Linux prerequisites above, run the installer from this
+checkout:
+
+```sh
+bash install.sh
+```
+
+The script checks its dependencies, installs Bun packages, and creates and
+starts a system-wide `music-downloader.service` that runs as your current user.
+It enables the service at boot. The app is available on port `3000`; use
+`sudo systemctl status music-downloader` to check it and
+`sudo journalctl -u music-downloader -f` to view its logs.
+
+To configure the service's default output directory, pass `--output` (or `-o`):
+
+```sh
+bash install.sh --output "/mnt/storage/Music"
+```
+
+Alternatively, set `MUSIC_OUT` when running the installer. The path is saved in
+the service configuration. Run the installer again with a different path to
+change it; omit both `--output` and `MUSIC_OUT` to restore the default `~/Music`
+folder. The app also lets you edit the output directory for each save.
+
 ## Use the app
 
 When the server starts, open the URL printed in the terminal in your browser.
 Paste a video or song URL, select a bitrate, review the metadata, and save the
-track. By default, MP3s are saved to the `Music` folder in your home directory.
+track. By default, downloads are saved to the `Music` folder in your home
+directory, with each MP3 and its optional `.lrc` lyrics file inside a
+subfolder named after the artist (or `Unknown Artist` if the artist is blank).
 
 Keep the terminal running while you use the app. Press `Ctrl+C` there to stop
 the development server.
