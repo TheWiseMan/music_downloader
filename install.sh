@@ -108,12 +108,21 @@ systemd_quote() {
   printf '"%s"' "${value}"
 }
 
+systemd_working_directory() {
+  local value="$1"
+  [[ "${value}" != *$'\n'* && "${value}" != *$'\r'* &&
+     "${value}" != *$'\t' && "${value}" != *' ' && "${value}" != *\\ ]] ||
+    fail "The project path cannot contain newlines or end with whitespace or a backslash."
+  value="${value//%/%%}"
+  printf '%s' "${value}"
+}
+
 UNIT_FILE="$(mktemp)"
 trap 'rm -f "${UNIT_FILE}"' EXIT
 {
   printf '[Unit]\nDescription=Tape Deck music downloader\nAfter=network.target\n\n'
   printf '[Service]\nType=simple\nUser=%s\n' "${SERVICE_USER}"
-  printf 'WorkingDirectory=%s\n' "$(systemd_quote "${PROJECT_DIR}")"
+  printf 'WorkingDirectory=%s\n' "$(systemd_working_directory "${PROJECT_DIR}")"
   printf 'Environment=NODE_ENV=production\n'
   printf 'Environment=%s\n' "$(systemd_quote "PATH=${SERVICE_ENV_PATH}")"
   printf 'Environment=%s\n' "$(systemd_quote "PYTHON=${PYTHON_BIN}")"
